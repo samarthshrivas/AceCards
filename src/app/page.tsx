@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { UploadBox } from '@/components/UploadBox'
 import { Nav, Header } from '@/components/Nav'
+import { ReviewHeatmap } from '@/components/MasteryChart'
 import { useAuth } from '@/lib/auth'
+import { supabase } from '@/lib/db'
 
 export default function HomePage() {
   const router = useRouter()
@@ -16,6 +18,42 @@ export default function HomePage() {
       router.push('/login')
     }
   }, [authLoading, user, router])
+
+  // Load review activity for heatmap
+  const [reviewDates, setReviewDates] = useState<string[]>([])
+  
+  useEffect(() => {
+    if (user?.id) {
+      loadReviewActivity()
+    }
+  }, [user])
+
+  const loadReviewActivity = async () => {
+    if (!user?.id) return
+    try {
+      const { data: decks } = await supabase
+        .from('decks')
+        .select('id')
+        .eq('user_id', user.id)
+      
+      if (!decks?.length) return
+      
+      const deckIds = decks.map(d => d.id)
+      
+      const { data: cards } = await supabase
+        .from('cards')
+        .select('last_reviewed_at')
+        .in('deck_id', deckIds)
+        .not('last_reviewed_at', 'is', null)
+      
+      if (cards) {
+        const dates = cards.map(c => c.last_reviewed_at).filter(Boolean) as string[]
+        setReviewDates(dates)
+      }
+    } catch (error) {
+      console.error('Failed to load review activity:', error)
+    }
+  }
 
   const handleUpload = async (data: { text: string; file?: File }) => {
     if (!user) {
@@ -112,6 +150,34 @@ export default function HomePage() {
           <UploadBox onUpload={handleUpload} />
         </div>
       </section>
+
+      {/* Activity heatmap */}
+      {reviewDates.length > 0 && (
+        <section className="px-6 pb-8">
+          <div className="max-w-2xl mx-auto">
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm font-medium text-text">Your Activity</p>
+                <p className="text-xs text-textsecondary">
+                  {reviewDates.length} reviews in last 12 weeks
+                </p>
+              </div>
+              <div className="flex justify-center">
+                <ReviewHeatmap dates={reviewDates} weeks={12} />
+              </div>
+              <div className="flex items-center justify-end gap-2 mt-3 text-xs text-textsecondary">
+                <span>Less</span>
+                <div className="w-3 h-3 rounded-sm bg-surfaceelevated" />
+                <div className="w-3 h-3 rounded-sm bg-success/20" />
+                <div className="w-3 h-3 rounded-sm bg-success/40" />
+                <div className="w-3 h-3 rounded-sm bg-success/60" />
+                <div className="w-3 h-3 rounded-sm bg-success/80" />
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Features */}
       <section className="px-6 py-12 border-t border-border">

@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { Nav, Header } from '@/components/Nav'
 import { useAuth } from '@/lib/auth'
 import { supabase, db } from '@/lib/db'
+import { ReviewHeatmap, MasteryChart } from '@/components/MasteryChart'
 import type { Deck } from '@/types'
 
 export default function DashboardPage() {
@@ -18,6 +19,7 @@ export default function DashboardPage() {
   const [sortBy, setSortBy] = useState<'recent' | 'cards' | 'due'>('recent')
   const [filterBy, setFilterBy] = useState<'all' | 'due' | 'completed'>('all')
   const [streak, setStreak] = useState({ current: 0, longest: 0 })
+  const [reviewDates, setReviewDates] = useState<string[]>([])
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -91,6 +93,33 @@ export default function DashboardPage() {
       setStreak(streakData)
     } catch (error) {
       console.error('Failed to load streak:', error)
+    }
+  }
+
+  // Load review dates when decks change
+  useEffect(() => {
+    if (decks.length > 0) {
+      loadReviewDates()
+    }
+  }, [decks])
+
+  const loadReviewDates = async () => {
+    try {
+      const deckIds = decks.map(d => d.id)
+      if (deckIds.length > 0) {
+        const { data: cards } = await supabase
+          .from('cards')
+          .select('last_reviewed_at')
+          .in('deck_id', deckIds)
+          .not('last_reviewed_at', 'is', null)
+        
+        if (cards) {
+          const dates = cards.map(c => c.last_reviewed_at).filter(Boolean) as string[]
+          setReviewDates(dates)
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load review activity:', error)
     }
   }
 
@@ -181,26 +210,26 @@ export default function DashboardPage() {
             </div>
           )}
           
-          {/* Streak display */}
-          {(streak.current > 0 || streak.longest > 0) && (
-            <div className="flex gap-4">
-              <div className="flex-1 p-4 bg-surface rounded-2xl border border-border flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
-                  <span className="text-xl">🔥</span>
-                </div>
-                <div>
-                  <p className="text-sm text-textsecondary">Current Streak</p>
-                  <p className="text-xl font-bold text-warning">{streak.current} days</p>
-                </div>
+          {/* GitHub-style contribution graph */}
+          {reviewDates.length > 0 && (
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm font-medium text-text">Activity</p>
+                <p className="text-xs text-textsecondary">
+                  {reviewDates.length} reviews in last 12 weeks
+                </p>
               </div>
-              <div className="flex-1 p-4 bg-surface rounded-2xl border border-border flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <span className="text-xl">🏆</span>
-                </div>
-                <div>
-                  <p className="text-sm text-textsecondary">Longest Streak</p>
-                  <p className="text-xl font-bold text-accent">{streak.longest} days</p>
-                </div>
+              <div className="flex justify-center">
+                <ReviewHeatmap dates={reviewDates} weeks={12} />
+              </div>
+              <div className="flex items-center justify-end gap-2 mt-3 text-xs text-textsecondary">
+                <span>Less</span>
+                <div className="w-3 h-3 rounded-sm bg-surfaceelevated" />
+                <div className="w-3 h-3 rounded-sm bg-success/20" />
+                <div className="w-3 h-3 rounded-sm bg-success/40" />
+                <div className="w-3 h-3 rounded-sm bg-success/60" />
+                <div className="w-3 h-3 rounded-sm bg-success/80" />
+                <span>More</span>
               </div>
             </div>
           )}
