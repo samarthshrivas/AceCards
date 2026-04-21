@@ -1,0 +1,18 @@
+{
+  "id": "acecards-enhancements-04",
+  "seq": "04",
+  "title": "Add card metadata and SRS analytics to types",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/types/index.ts"],
+  "acceptance_criteria": [
+    "Card interface includes: lastReviewedAt, totalReviews, successfulReviews, averageRating",
+    "Deck interface includes: totalReviews, averageAccuracy, lastStudiedAt",
+    "Review history table structure defined"
+  ],
+  "deliverables": ["src/types/index.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/types"
+}

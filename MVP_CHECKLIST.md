@@ -1,0 +1,7 @@
+- Upload PDF works
+- Cards generated
+- Cards saved in DB
+- Review mode works
+- Schedule next review works
+- Clean UI
+- Deployed app (Vercel)

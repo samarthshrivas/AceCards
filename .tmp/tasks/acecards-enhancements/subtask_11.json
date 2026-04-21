@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-11",
+  "seq": "11",
+  "title": "Add deck sorting and filtering",
+  "status": "pending",
+  "depends_on": ["10"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/dashboard/page.tsx"],
+  "acceptance_criteria": [
+    "Sort options: recently created, recently studied, alphabetical, mastery",
+    "Filter options: all, learning, mastered",
+    "Sort/filter state persists during session",
+    "Works with search combined"
+  ],
+  "deliverables": ["src/components/DeckFilters.tsx"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

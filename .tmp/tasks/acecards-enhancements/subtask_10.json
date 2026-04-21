@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-10",
+  "seq": "10",
+  "title": "Add deck search functionality",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/app/dashboard/page.tsx", "src/lib/db.ts"],
+  "acceptance_criteria": [
+    "Search input in dashboard header",
+    "Search filters decks by title",
+    "Debounced search (300ms)",
+    "Shows 'no results' state"
+  ],
+  "deliverables": ["src/components/DeckSearch.tsx"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

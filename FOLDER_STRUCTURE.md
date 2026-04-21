@@ -1,0 +1,20 @@
+src/
+  app/
+    page.tsx
+    dashboard/page.tsx
+    deck/[id]/page.tsx
+    api/
+      upload/route.ts
+      generate/route.ts
+      review/route.ts
+  components/
+    UploadBox.tsx
+    Flashcard.tsx
+    ReviewCard.tsx
+    StatsCard.tsx
+  lib/
+    gemini.ts
+    pdf.ts
+    scheduler.ts
+    db.ts
+  types/

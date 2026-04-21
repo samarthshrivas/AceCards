@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-15",
+  "seq": "15",
+  "title": "Add micro-interactions for rating buttons",
+  "status": "pending",
+  "depends_on": ["13"],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/components/ReviewCard.tsx"],
+  "acceptance_criteria": [
+    "Button scale animation on hover",
+    "Color feedback on rating selection",
+    "Haptic-style visual feedback",
+    "Keyboard shortcuts visible"
+  ],
+  "deliverables": ["src/components/ReviewCard.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-13",
+  "seq": "13",
+  "title": "Add card flip animations",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/components/Flashcard.tsx"],
+  "acceptance_criteria": [
+    "3D flip animation on card reveal",
+    "Smooth easing (spring physics)",
+    "Card content visible during flip",
+    "Flip works on click and keyboard"
+  ],
+  "deliverables": ["src/components/Flashcard.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

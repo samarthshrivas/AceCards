@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-12",
+  "seq": "12",
+  "title": "Update deck view with mastery breakdown",
+  "status": "pending",
+  "depends_on": ["07"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/deck/[id]/page.tsx"],
+  "acceptance_criteria": [
+    "Deck view shows mastery distribution by card type",
+    "Progress chart with mastery levels",
+    "Stats section with total reviews, accuracy, streak",
+    "Card count by mastery level displayed"
+  ],
+  "deliverables": ["src/app/deck/[id]/page.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

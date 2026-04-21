@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-18",
+  "seq": "18",
+  "title": "Add deck export functionality",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/lib/db.ts"],
+  "acceptance_criteria": [
+    "Export deck to Anki-compatible format (APKG or CSV)",
+    "Export includes cards and metadata",
+    "Import from Anki format supported",
+    "Export is downloadable"
+  ],
+  "deliverables": ["src/lib/export.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/export"
+}

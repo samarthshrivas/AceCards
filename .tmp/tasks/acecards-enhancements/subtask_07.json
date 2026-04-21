@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-07",
+  "seq": "07",
+  "title": "Add mastery metrics calculation functions",
+  "status": "pending",
+  "depends_on": ["04", "06"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/lib/scheduler.ts"],
+  "acceptance_criteria": [
+    "calculateMasteryLevel function returns: new, learning, review, mastered",
+    "calculateMasteryPercentage per deck",
+    "calculateRetentionRate based on review history",
+    "Functions exported for UI consumption"
+  ],
+  "deliverables": ["src/lib/analytics/mastery.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/analytics"
+}

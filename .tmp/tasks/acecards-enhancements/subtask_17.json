@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-17",
+  "seq": "17",
+  "title": "Update review API with proper due filtering",
+  "status": "pending",
+  "depends_on": ["06"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/review/[id]/page.tsx", "src/lib/db.ts"],
+  "acceptance_criteria": [
+    "Review page only shows due cards",
+    "New cards mixed in scheduled order",
+    "Failed cards (again) appear more frequently",
+    "Session limited to configurable count (default 20)"
+  ],
+  "deliverables": ["src/app/api/review/route.ts (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/api"
+}

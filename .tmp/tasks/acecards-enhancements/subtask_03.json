@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-03",
+  "seq": "03",
+  "title": "Update Gemini generation to produce diverse card types",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/lib/gemini.ts", "src/lib/prompts/card-templates.ts"],
+  "acceptance_criteria": [
+    "Generation produces mix of card types (not all definition)",
+    "Each card has card_type field assigned",
+    "Response parsing extracts card_type from generation",
+    "Minimum 30% of cards are non-definition types"
+  ],
+  "deliverables": ["src/lib/gemini.ts (update)", "src/types/index.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/generation"
+}

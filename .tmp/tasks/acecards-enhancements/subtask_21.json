@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-21",
+  "seq": "21",
+  "title": "Add loading skeletons during data fetch",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/app/dashboard/page.tsx"],
+  "acceptance_criteria": [
+    "Skeleton loading states for deck list",
+    "Skeleton for review cards",
+    "Skeleton animations match content layout",
+    "No layout shift during load"
+  ],
+  "deliverables": ["src/components/Skeleton.tsx"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

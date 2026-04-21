@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-22",
+  "seq": "22",
+  "title": "Add difficulty-focused review mode",
+  "status": "pending",
+  "depends_on": ["17"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/review/[id]/page.tsx"],
+  "acceptance_criteria": [
+    "Option to review only 'hard' cards",
+    "Option to review only 'learning' cards",
+    "Session type selector before starting",
+    "Shows estimated session time"
+  ],
+  "deliverables": ["src/components/SessionSelector.tsx", "src/app/review/[id]/page.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

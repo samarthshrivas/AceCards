@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-14",
+  "seq": "14",
+  "title": "Add completion celebration animations",
+  "status": "pending",
+  "depends_on": ["13"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/components/ReviewCard.tsx"],
+  "acceptance_criteria": [
+    "Confetti animation on session completion",
+    "Progress celebration (cards reviewed count)",
+    "Streak milestone notifications",
+    "Smooth exit animations"
+  ],
+  "deliverables": ["src/components/Celebration.tsx", "src/app/review/[id]/page.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

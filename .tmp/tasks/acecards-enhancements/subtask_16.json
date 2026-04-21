@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-16",
+  "seq": "16",
+  "title": "Add streak tracking and display",
+  "status": "pending",
+  "depends_on": ["07"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/dashboard/page.tsx", "src/lib/scheduler.ts"],
+  "acceptance_criteria": [
+    "Streak calculated from consecutive review days",
+    "Current streak displayed on dashboard",
+    "Longest streak tracked and displayed",
+    "Streak milestone badges (7, 30, 100 days)"
+  ],
+  "deliverables": ["src/components/StreakDisplay.tsx", "src/app/dashboard/page.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

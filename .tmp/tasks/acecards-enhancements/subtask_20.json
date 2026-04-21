@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-20",
+  "seq": "20",
+  "title": "Add keyboard shortcuts for review",
+  "status": "pending",
+  "depends_on": ["15"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/review/[id]/page.tsx"],
+  "acceptance_criteria": [
+    "Space to flip card",
+    "1/2/3/4 for ratings (again/hard/good/easy)",
+    "Arrow keys for navigation",
+    "Shortcuts help modal (press ?)"
+  ],
+  "deliverables": ["src/components/KeyboardShortcuts.tsx"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

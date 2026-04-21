@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-19",
+  "seq": "19",
+  "title": "Add card preview on hover/click in deck view",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/components/FlashcardCompact.tsx"],
+  "acceptance_criteria": [
+    "Compact card expands on click to show full content",
+    "Hover tooltip with preview",
+    "Edit/delete actions available",
+    "Smooth expand animation"
+  ],
+  "deliverables": ["src/components/FlashcardCompact.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

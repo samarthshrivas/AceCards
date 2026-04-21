@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-08",
+  "seq": "08",
+  "title": "Create mastery analytics components",
+  "status": "pending",
+  "depends_on": ["07"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/components/StatsCard.tsx"],
+  "acceptance_criteria": [
+    "MasteryChart component shows mastery distribution",
+    "ProgressRing updated with color-coded sections",
+    "Heatmap component for review history",
+    "Components are responsive"
+  ],
+  "deliverables": ["src/components/MasteryChart.tsx", "src/components/ReviewHeatmap.tsx"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

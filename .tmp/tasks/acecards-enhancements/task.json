@@ -1,0 +1,26 @@
+{
+  "id": "acecards-enhancements",
+  "name": "AceCards Flashcard App Enhancements",
+  "status": "active",
+  "objective": "Enhance the AceCards flashcard app with better ingestion quality, smarter spaced repetition, progress tracking, deck management, and delightful UX",
+  "context_files": [],
+  "reference_files": [
+    "src/lib/scheduler.ts",
+    "src/lib/gemini.ts",
+    "src/app/dashboard/page.tsx",
+    "src/app/deck/[id]/page.tsx",
+    "src/app/review/[id]/page.tsx"
+  ],
+  "exit_criteria": [
+    "Cards generated are comprehensive with multiple card types",
+    "Due cards are properly filtered and scheduled",
+    "Progress and mastery stats visible per deck and globally",
+    "Deck management features (search, filter, sort) functional",
+    "Delightful animations and micro-interactions present"
+  ],
+  "subtask_count": 22,
+  "completed_count": 0,
+  "created_at": "2026-04-21T10:00:00Z",
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/app"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-09",
+  "seq": "09",
+  "title": "Update dashboard with real-time stats",
+  "status": "pending",
+  "depends_on": ["06", "07"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/app/dashboard/page.tsx"],
+  "acceptance_criteria": [
+    "Dashboard shows: total cards, due today, learning, mastered",
+    "Streak calculation from review history",
+    "Stats update in real-time on review completion",
+    "Color-coded difficulty indicators"
+  ],
+  "deliverables": ["src/app/dashboard/page.tsx (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/ui"
+}

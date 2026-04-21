@@ -1,0 +1,18 @@
+{
+  "id": "acecards-enhancements-01",
+  "seq": "01",
+  "title": "Add card types to type definitions",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/types/index.ts"],
+  "acceptance_criteria": [
+    "Card type enum includes: definition, concept, relationship, example, edge_case, fill_blank",
+    "Card interface includes card_type field",
+    "Database types updated"
+  ],
+  "deliverables": ["src/types/index.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/types"
+}

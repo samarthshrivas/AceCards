@@ -1,0 +1,18 @@
+{
+  "id": "acecards-enhancements-06",
+  "seq": "06",
+  "title": "Add due card filtering to database queries",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/lib/db.ts", "src/lib/scheduler.ts"],
+  "acceptance_criteria": [
+    "getDueCards function filters by nextReviewAt <= now",
+    "Query supports limiting and ordering by difficulty",
+    "Performance indexes added for due date queries"
+  ],
+  "deliverables": ["src/lib/db.ts (update)"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/database"
+}

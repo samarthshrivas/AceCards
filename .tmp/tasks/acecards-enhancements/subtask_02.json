@@ -1,0 +1,18 @@
+{
+  "id": "acecards-enhancements-02",
+  "seq": "02",
+  "title": "Create generation prompt template library",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/lib/gemini.ts"],
+  "acceptance_criteria": [
+    "Prompt library with templates for each card type",
+    "Templates include examples and specific instructions",
+    "Templates are exported as reusable functions"
+  ],
+  "deliverables": ["src/lib/prompts/card-templates.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/generation"
+}

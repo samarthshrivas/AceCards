@@ -1,0 +1,19 @@
+{
+  "id": "acecards-enhancements-05",
+  "seq": "05",
+  "title": "Implement Leitner box system as alternative to SM-2",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/lib/scheduler.ts"],
+  "acceptance_criteria": [
+    "LeitnerBoxSystem class with 5 boxes",
+    "Cards move up on correct, down on incorrect",
+    "Review scheduling based on box level",
+    "Configurable to use either SM-2 or Leitner"
+  ],
+  "deliverables": ["src/lib/scheduler/leitner.ts"],
+  "bounded_context": "flashcard-app",
+  "module": "@acecards/scheduler"
+}
