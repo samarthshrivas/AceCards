@@ -114,17 +114,70 @@ export const db = {
     return data
   },
 
-  async getDueCards(deckId: string) {
+  async getDueCards(
+    deckId: string, 
+    limit: number = 20,
+    options?: {
+      sessionType?: 'all' | 'hard' | 'learning' | 'new' | 'mastered'
+      difficulty?: 'easy' | 'medium' | 'hard'
+    }
+  ) {
     const now = new Date().toISOString()
-    const { data, error } = await supabase
+    let query = supabase
       .from('cards')
       .select('*')
       .eq('deck_id', deckId)
-      .lte('next_review_at', now)
+    
+    // Filter by session type
+    if (options?.sessionType === 'new') {
+      // Only new cards
+      query = query.eq('review_count', 0)
+    } else if (options?.sessionType === 'hard') {
+      // Hard cards - low ease factor or high incorrect count
+      query = query.lt('ease_factor', 2.3).or('incorrect_count.gt.2')
+    } else if (options?.sessionType === 'learning') {
+      // Learning - reviewed but not mastered
+      query = query.gt('review_count', 0).lt('review_count', 5)
+    } else if (options?.sessionType === 'mastered') {
+      // Mastered cards for review
+      query = query.gte('review_count', 5).gte('interval_days', 21)
+    } else {
+      // Default: due cards (next_review_at <= now) + new cards
+      query = query.lte('next_review_at', now)
+    }
+    
+    // Filter by difficulty if specified
+    if (options?.difficulty) {
+      query = query.eq('difficulty', options.difficulty)
+    }
+    
+    // Order and limit
+    const { data: cards, error } = await query
       .order('next_review_at', { ascending: true })
+      .limit(limit)
     
     if (error) throw error
-    return data
+    
+    // If default 'all' mode and not enough due cards, fill with new
+    if (!options?.sessionType && cards && cards.length < limit) {
+      const remainingSlots = limit - cards.length
+      const existingIds = cards.map(c => c.id)
+      
+      const { data: newCards } = await supabase
+        .from('cards')
+        .select('*')
+        .eq('deck_id', deckId)
+        .eq('review_count', 0)
+        .not('id', 'in', existingIds)
+        .order('created_at', { ascending: true })
+        .limit(remainingSlots)
+      
+      if (newCards) {
+        return [...cards, ...newCards]
+      }
+    }
+    
+    return cards
   },
 
   async createCard(card: {
@@ -134,19 +187,21 @@ export const db = {
     cardType?: 'definition' | 'concept' | 'relationship' | 'example' | 'edge_case' | 'fill_blank' | 'question'
     difficulty?: 'easy' | 'medium' | 'hard'
   }) {
+    const now = new Date().toISOString()
     const defaultCard = {
       deck_id: card.deckId,
       question: card.question,
       answer: card.answer,
       card_type: card.cardType || 'question',
       difficulty: card.difficulty || 'medium',
-      next_review_at: new Date().toISOString(),
+      next_review_at: now,
       interval_days: 1,
       ease_factor: 2.5,
       review_count: 0,
       correct_count: 0,
       incorrect_count: 0,
-      last_reviewed_at: null
+      last_reviewed_at: null,
+      created_at: now
     }
     
     const { data, error } = await supabase
@@ -166,19 +221,21 @@ export const db = {
     cardType?: 'definition' | 'concept' | 'relationship' | 'example' | 'edge_case' | 'fill_blank' | 'question'
     difficulty?: 'easy' | 'medium' | 'hard'
   }>) {
+    const now = new Date().toISOString()
     const cardsToInsert = cards.map(card => ({
       deck_id: card.deckId,
       question: card.question,
       answer: card.answer,
       card_type: card.cardType || 'question',
       difficulty: card.difficulty || 'medium',
-      next_review_at: new Date().toISOString(),
+      next_review_at: now,
       interval_days: 1,
       ease_factor: 2.5,
       review_count: 0,
       correct_count: 0,
       incorrect_count: 0,
-      last_reviewed_at: null
+      last_reviewed_at: null,
+      created_at: now
     }))
     
     const { data, error } = await supabase
@@ -247,9 +304,10 @@ export const db = {
     const newCards = cards?.filter(c => c.review_count === 0).length || 0
     const dueCards = cards?.filter(c => c.next_review_at <= now).length || 0
     
-    // Average accuracy
+    // Average accuracy using correct/incorrect counts
     const totalCorrect = cards?.reduce((acc, c) => acc + (c.correct_count || 0), 0) || 0
-    const totalAttempts = cards?.reduce((acc, c) => acc + (c.correct_count || 0) + (c.incorrect_count || 0), 0) || 0
+    const totalIncorrect = cards?.reduce((acc, c) => acc + (c.incorrect_count || 0), 0) || 0
+    const totalAttempts = totalCorrect + totalIncorrect
     const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0
     
     const averageEase = cards?.reduce((acc, c) => acc + c.ease_factor, 0) / (totalCards || 1)
@@ -261,7 +319,86 @@ export const db = {
       newCards,
       dueCards,
       averageEase,
-      accuracy
+      accuracy,
+      totalCorrect,
+      totalIncorrect
     }
+  },
+
+  // Get streak from review history
+  async getStreak(userId: string): Promise<{ current: number; longest: number }> {
+    // Get all cards with review history for this user
+    const { data: decks, error: decksError } = await supabase
+      .from('decks')
+      .select('id')
+      .eq('user_id', userId)
+    
+    if (decksError || !decks?.length) {
+      return { current: 0, longest: 0 }
+    }
+    
+    const deckIds = decks.map(d => d.id)
+    
+    const { data: cards, error: cardsError } = await supabase
+      .from('cards')
+      .select('last_reviewed_at')
+      .in('deck_id', deckIds)
+      .not('last_reviewed_at', 'is', null)
+      .order('last_reviewed_at', { ascending: false })
+    
+    if (cardsError || !cards?.length) {
+      return { current: 0, longest: 0 }
+    }
+    
+    // Extract unique review dates
+    const reviewDates = cards
+      .map(c => c.last_reviewed_at)
+      .filter((d): d is string => !!d)
+      .map(d => new Date(d).toDateString())
+    
+    const uniqueDates = [...new Set(reviewDates)].sort((a, b) => 
+      new Date(b).getTime() - new Date(a).getTime()
+    )
+    
+    let current = 0
+    let longest = 0
+    let streak = 0
+    
+    const today = new Date().toDateString()
+    const yesterday = new Date(Date.now() - 86400000).toDateString()
+    
+    // Check if user studied today or yesterday
+    if (uniqueDates[0] === today || uniqueDates[0] === yesterday) {
+      // Count consecutive days
+      for (let i = 0; i < uniqueDates.length; i++) {
+        const expectedDate = new Date()
+        expectedDate.setDate(expectedDate.getDate() - i)
+        
+        if (uniqueDates[i] === expectedDate.toDateString()) {
+          streak++
+        } else {
+          break
+        }
+      }
+      current = streak
+    }
+    
+    // Calculate longest streak
+    let tempStreak = 1
+    for (let i = 1; i < uniqueDates.length; i++) {
+      const prev = new Date(uniqueDates[i - 1])
+      const curr = new Date(uniqueDates[i])
+      const diffDays = (prev.getTime() - curr.getTime()) / 86400000
+      
+      if (diffDays === 1) {
+        tempStreak++
+        longest = Math.max(longest, tempStreak)
+      } else {
+        tempStreak = 1
+      }
+    }
+    longest = Math.max(longest, tempStreak)
+    
+    return { current, longest }
   }
 }

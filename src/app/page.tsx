@@ -4,14 +4,12 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { UploadBox } from '@/components/UploadBox'
-import { Nav } from '@/components/Nav'
+import { Nav, Header } from '@/components/Nav'
 import { useAuth } from '@/lib/auth'
 
 export default function HomePage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
-  const [success, setSuccess] = useState(false)
-  const [generatedDeckId, setGeneratedDeckId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -57,7 +55,6 @@ export default function HomePage() {
         body: JSON.stringify({
           text: data.text,
           deckId: result.deckId,
-          count: 10,
           userId: user.id,
         }),
       })
@@ -84,8 +81,9 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen pb-24">
+      <Header title="Create" />
       {/* Hero section */}
-      <section className="relative pt-16 py-16 px-6 overflow-hidden">
+      <section className="relative py-16 px-6 overflow-hidden">
         {/* Background effect */}
         <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-transparent to-transparent" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-accent/10 rounded-full blur-[120px]" />

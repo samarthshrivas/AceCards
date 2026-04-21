@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Nav, Header } from '@/components/Nav'
-import { ReviewCard, ReviewEmpty } from '@/components/ReviewCard'
+import { ReviewCard, ReviewEmpty, Celebration } from '@/components/ReviewCard'
 import { db } from '@/lib/db'
 import type { Card } from '@/types'
 
@@ -16,6 +16,7 @@ export default function DeckReviewPage() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [completedCount, setCompletedCount] = useState(0)
+  const [correctCount, setCorrectCount] = useState(0)
   const [sessionComplete, setSessionComplete] = useState(false)
 
   useEffect(() => {
@@ -25,8 +26,9 @@ export default function DeckReviewPage() {
   const loadDueCards = async () => {
     try {
       setLoading(true)
-      const allCards = await db.getCards(deckId)
-      setCards((allCards || []).map(c => ({
+      // Use getDueCards to get only cards that are due for review
+      const dueCards = await db.getDueCards(deckId, 20)
+      setCards((dueCards || []).map(c => ({
         id: c.id,
         deckId: c.deck_id,
         question: c.question,
@@ -44,6 +46,7 @@ export default function DeckReviewPage() {
       })))
       setCurrentIndex(0)
       setCompletedCount(0)
+      setCorrectCount(0)
       setSessionComplete(false)
     } catch (error) {
       console.error('Failed to load cards:', error)
@@ -56,7 +59,7 @@ export default function DeckReviewPage() {
     // Just flip - no action needed
   }
 
-  const handleNext = async () => {
+  const handleRate = async (rating: 'again' | 'hard' | 'good' | 'easy') => {
     const currentCard = cards[currentIndex]
     if (!currentCard) return
 
@@ -66,11 +69,15 @@ export default function DeckReviewPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cardId: currentCard.id,
-          rating: 'good',
+          rating,
         }),
       })
 
       setCompletedCount(prev => prev + 1)
+      // Track correct (good/easy) vs incorrect (again/hard)
+      if (rating === 'good' || rating === 'easy') {
+        setCorrectCount(prev => prev + 1)
+      }
 
       if (currentIndex < cards.length - 1) {
         setCurrentIndex(prev => prev + 1)
@@ -124,7 +131,17 @@ export default function DeckReviewPage() {
               </svg>
             </div>
             <h2 className="text-2xl font-bold text-text mb-2">Session Complete!</h2>
-            <p className="text-textsecondary mb-8">You reviewed {completedCount} cards</p>
+            <p className="text-textsecondary mb-4">You reviewed {completedCount} cards</p>
+            <div className="flex justify-center gap-6 mb-8">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-success">{correctCount}</div>
+                <div className="text-xs text-textsecondary">Correct</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-error">{completedCount - correctCount}</div>
+                <div className="text-xs text-textsecondary">Needs Review</div>
+              </div>
+            </div>
             <div className="flex gap-4 justify-center">
               <Link
                 href="/dashboard"
@@ -157,7 +174,10 @@ export default function DeckReviewPage() {
         >
           <div className="flex items-center justify-between text-sm text-textsecondary mb-2">
             <span>Card {currentIndex + 1} of {cards.length}</span>
-            <span>{completedCount} reviewed</span>
+            <span className="flex gap-3">
+              <span className="text-success">✓ {correctCount}</span>
+              <span className="text-error">✗ {completedCount - correctCount}</span>
+            </span>
           </div>
           <div className="h-1 bg-border rounded-full overflow-hidden">
             <motion.div
@@ -173,9 +193,11 @@ export default function DeckReviewPage() {
             key={currentCard.id}
             card={currentCard}
             onFlip={handleFlip}
-            onNext={handleNext}
+            onRate={handleRate}
           />
         </AnimatePresence>
+
+        <Celebration show={sessionComplete} count={completedCount} />
       </div>
       <Nav />
     </main>

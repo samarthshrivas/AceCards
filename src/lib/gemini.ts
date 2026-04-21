@@ -46,15 +46,21 @@ ${chunk}`
   return allCards.slice(0, count)
 }
 
-// Parse Gemini response with card types
+// Parse Gemini response with card types and difficulty
 function parseGeminiResponse(response: string, expectedCount?: number): GeneratedCard[] {
   try {
     const parsed = JSON.parse(response)
     if (parsed.cards && Array.isArray(parsed.cards)) {
-      return parsed.cards.map((c: { question: string; answer: string; card_type?: string }) => ({
+      return parsed.cards.map((c: { 
+        question: string; 
+        answer: string; 
+        card_type?: string;
+        difficulty?: string;
+      }) => ({
         question: c.question,
         answer: c.answer,
-        cardType: c.card_type || 'question'
+        cardType: (c.card_type as GeneratedCard['cardType']) || 'question',
+        difficulty: (c.difficulty as 'easy' | 'medium' | 'hard') || 'medium'
       }))
     }
   } catch {
@@ -64,10 +70,16 @@ function parseGeminiResponse(response: string, expectedCount?: number): Generate
       try {
         const parsed = JSON.parse(jsonMatch[0])
         if (parsed.cards && Array.isArray(parsed.cards)) {
-          return parsed.cards.map((c: { question: string; answer: string; card_type?: string }) => ({
+          return parsed.cards.map((c: { 
+            question: string; 
+            answer: string; 
+            card_type?: string;
+            difficulty?: string;
+          }) => ({
             question: c.question,
             answer: c.answer,
-            cardType: c.card_type || 'question'
+            cardType: (c.card_type as GeneratedCard['cardType']) || 'question',
+            difficulty: (c.difficulty as 'easy' | 'medium' | 'hard') || 'medium'
           }))
         }
       } catch {
@@ -104,34 +116,28 @@ function chunkText(text: string, maxChunkSize: number): string[] {
   return chunks.length ? chunks : [text]
 }
 
-// Generate flashcards from PDF file
+// Generate flashcards from PDF file (via text extraction)
 export async function generateFlashcardsFromPDF(
   pdfData: Buffer,
   count: number = 10
 ): Promise<GeneratedCard[]> {
-  const pdfBase64 = pdfData.toString('base64')
+  // Extract text from PDF first using pdf-parse
+  let pdfText: string
+  try {
+    const pdfParse = (await import('pdf-parse')).default
+    const data = await pdfParse(pdfData)
+    pdfText = data.text
+  } catch (error) {
+    console.error('PDF parse error:', error)
+    throw new Error('Failed to parse PDF')
+  }
   
-  const basePrompt = getBasePrompt()
-  const distributionInstructions = getDistributionInstructions(count)
+  if (!pdfText || pdfText.trim().length < 50) {
+    throw new Error('PDF has no extractable text')
+  }
   
-  const prompt = `${basePrompt}
-${distributionInstructions}
-
-Generate ${count} flashcards from this PDF document. Extract the key information and create educational flashcards with diverse card types.`
-
-  const result = await model.generateContent({
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    systemInstruction: undefined,
-    generationConfig: {
-      responseMimeType: 'text/plain',
-    }
-  })
-
-  let response = result.response.text()
-  
-  // Extract JSON from response using the new parser
-  const cards = parseGeminiResponse(response, count)
-  return cards
+  // Now generate cards from extracted text (same flow as text input)
+  return generateFlashcards(pdfText, count)
 }
 
 export async function validateFlashcard(

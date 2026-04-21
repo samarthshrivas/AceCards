@@ -20,10 +20,29 @@ async function generateTitle(text: string): Promise<string> {
   return title || 'Untitled Deck'
 }
 
+// Auto-determine optimal card count based on content richness
+async function estimateCardCount(text: string): Promise<number> {
+  const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' })
+  
+  const prompt = `Analyze this text and estimate how many meaningful flashcards can be generated. Consider:
+- Number of distinct concepts, definitions, relationships
+- Examples and edge cases present
+- Length and complexity
+  
+Respond ONLY with a number between 5-25. No explanation.
+  
+Text: ${text.substring(0, 1000)}`
+  
+  const result = await model.generateContent(prompt)
+  const count = parseInt(result.response.text().trim(), 10)
+  
+  return isNaN(count) ? 10 : Math.min(25, Math.max(5, count))
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { text, deckId, count = 10, userId, title: providedTitle } = body
+    const { text, deckId, userId, title: providedTitle } = body
     
     if (!userId) {
       return NextResponse.json(
@@ -39,6 +58,9 @@ export async function POST(request: NextRequest) {
       )
     }
     
+    // Auto-determine card count based on content
+    const cardCount = await estimateCardCount(text)
+    
     let targetDeckId = deckId
     
     if (!targetDeckId) {
@@ -48,7 +70,7 @@ export async function POST(request: NextRequest) {
       targetDeckId = deck.id
     }
     
-    const cards = await generateFlashcards(text.trim(), count)
+    const cards = await generateFlashcards(text.trim(), cardCount)
     
     if (!cards || cards.length === 0) {
       return NextResponse.json(
@@ -61,7 +83,8 @@ export async function POST(request: NextRequest) {
       deckId: targetDeckId,
       question: card.question,
       answer: card.answer,
-      cardType: card.cardType || 'question'
+      cardType: card.cardType || 'question',
+      difficulty: card.difficulty || 'medium'
     }))
     
     await db.createCards(cardsToSave)

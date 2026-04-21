@@ -170,7 +170,10 @@ export default function DeckPage() {
             </div>
             <h3 className="font-semibold text-text mb-2">No cards yet</h3>
             <p className="text-sm text-textsecondary mb-6">Generate cards from your uploaded content</p>
-            <button className="px-4 py-2 bg-accent text-white rounded-xl font-medium">
+            <button 
+              onClick={() => setShowAddModal(true)}
+              className="px-4 py-2 bg-accent text-white rounded-xl font-medium hover:bg-accent/90"
+            >
               Generate Cards
             </button>
           </motion.div>

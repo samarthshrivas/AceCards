@@ -15,6 +15,7 @@ export default function ReviewPage() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [completedCount, setCompletedCount] = useState(0)
+  const [correctCount, setCorrectCount] = useState(0)
   const [sessionComplete, setSessionComplete] = useState(false)
 
   useEffect(() => {
@@ -83,10 +84,10 @@ export default function ReviewPage() {
   }
 
   const handleFlip = async () => {
-    // Just flip - no action needed
+    // Flip handled by ReviewCard component
   }
 
-  const handleNext = async () => {
+  const handleRate = async (rating: 'again' | 'hard' | 'good' | 'easy') => {
     const currentCard = cards[currentIndex]
     if (!currentCard) return
 
@@ -96,11 +97,14 @@ export default function ReviewPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cardId: currentCard.id,
-          rating: 'good',
+          rating,
         }),
       })
 
       setCompletedCount(prev => prev + 1)
+      if (rating === 'good' || rating === 'easy') {
+        setCorrectCount(prev => prev + 1)
+      }
 
       if (currentIndex < cards.length - 1) {
         setCurrentIndex(prev => prev + 1)
@@ -188,7 +192,7 @@ export default function ReviewPage() {
                 key={currentCard.id}
                 card={currentCard}
                 onFlip={handleFlip}
-                onNext={handleNext}
+                onRate={handleRate}
               />
             </AnimatePresence>
           </>

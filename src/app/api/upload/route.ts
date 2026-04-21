@@ -61,11 +61,13 @@ export async function POST(request: NextRequest) {
       const title = fileName.replace(/\.pdf$/i, '') || 'PDF Deck'
       const deck = await db.createDeck(userId, title, sourceType)
       
-      // Save cards
+      // Save cards with all metadata
       const cardsToSave = cards.map(card => ({
         deckId: deck.id,
         question: card.question,
-        answer: card.answer
+        answer: card.answer,
+        cardType: card.cardType || 'question',
+        difficulty: card.difficulty || 'medium'
       }))
       
       await db.createCards(cardsToSave)

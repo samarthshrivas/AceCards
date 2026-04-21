@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Nav, Header } from '@/components/Nav'
 import { useAuth } from '@/lib/auth'
-import { supabase } from '@/lib/db'
+import { supabase, db } from '@/lib/db'
 import type { Deck } from '@/types'
 
 export default function DashboardPage() {
@@ -17,6 +17,7 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'recent' | 'cards' | 'due'>('recent')
   const [filterBy, setFilterBy] = useState<'all' | 'due' | 'completed'>('all')
+  const [streak, setStreak] = useState({ current: 0, longest: 0 })
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -50,6 +51,21 @@ export default function DashboardPage() {
         const dueCount = deckCards.filter((c: Record<string, unknown>) => 
           c.next_review_at && (c.next_review_at as string) <= now
         ).length
+        
+        // Calculate mastery breakdown
+        const mastered = deckCards.filter((c: Record<string, unknown>) => 
+          (c.interval_days as number) >= 21 && (c.review_count as number) >= 5
+        ).length
+        const learning = deckCards.filter((c: Record<string, unknown>) => 
+          (c.review_count as number) > 0 && (c.interval_days as number) < 21
+        ).length
+        const newCards = deckCards.filter((c: Record<string, unknown>) => 
+          (c.review_count as number) === 0
+        ).length
+        const masteredCount = mastered
+        const learningCount = learning
+        const newCount = newCards
+        
         return {
           id: String(d.id),
           userId: String(d.user_id),
@@ -57,13 +73,24 @@ export default function DashboardPage() {
           sourceType: String(d.source_type) as Deck['sourceType'],
           createdAt: String(d.created_at),
           cardCount: deckCards.length,
-          dueCount
+          dueCount,
+          masteredCount,
+          learningCount,
+          newCount
         }
       }) as Deck[])
     } catch (error) {
       console.error('Failed to load decks:', error)
     } finally {
       setLoading(false)
+    }
+
+    // Load streak
+    try {
+      const streakData = await db.getStreak(user.id)
+      setStreak(streakData)
+    } catch (error) {
+      console.error('Failed to load streak:', error)
     }
   }
 
@@ -93,9 +120,15 @@ export default function DashboardPage() {
     return filtered
   }, [decks, searchQuery, sortBy, filterBy])
 
-  // Calculate stats
+  // Calculate stats with mastery breakdown
   const totalCards = decks.reduce((acc, d) => acc + (d.cardCount || 0), 0)
   const dueCards = decks.reduce((acc, d) => acc + (d.dueCount || 0), 0)
+  const totalMastered = decks.reduce((acc, d) => acc + (d.masteredCount || 0), 0)
+  const totalLearning = decks.reduce((acc, d) => acc + (d.learningCount || 0), 0)
+  const totalNew = decks.reduce((acc, d) => acc + (d.newCount || 0), 0)
+  
+  // Progress percentage
+  const masteryProgress = totalCards > 0 ? Math.round((totalMastered / totalCards) * 100) : 0
 
   if (authLoading || !user) {
     return (
@@ -113,27 +146,83 @@ export default function DashboardPage() {
       <Header title="Dashboard" />
       
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Stats row */}
+        {/* Stats row with mastery */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="grid md:grid-cols-4 gap-4 mb-8"
+          className="space-y-4 mb-8"
         >
-          <div className="p-6 bg-surface rounded-2xl border border-border">
-            <p className="text-sm text-textsecondary mb-1">Total Cards</p>
-            <p className="text-3xl font-bold text-text">{totalCards}</p>
-          </div>
-          <div className="p-6 bg-surface rounded-2xl border border-border">
-            <p className="text-sm text-textsecondary mb-1">Due Today</p>
-            <p className="text-3xl font-bold text-accent">{dueCards}</p>
-          </div>
-          <div className="p-6 bg-surface rounded-2xl border border-border">
-            <p className="text-sm text-textsecondary mb-1">Total Decks</p>
-            <p className="text-3xl font-bold text-text">{decks.length}</p>
-          </div>
-          <div className="p-6 bg-surface rounded-2xl border border-border">
-            <p className="text-sm text-textsecondary mb-1">Mastered</p>
-            <p className="text-3xl font-bold text-success">0</p>
+          {/* Overall progress bar */}
+          {totalCards > 0 && (
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-medium text-text">Overall Progress</p>
+                <p className="text-sm text-accent font-bold">{masteryProgress}% mastered</p>
+              </div>
+              <div className="h-3 bg-surfaceelevated rounded-full overflow-hidden">
+                <motion.div 
+                  className="h-full bg-gradient-to-r from-success via-warning to-accent rounded-full"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${masteryProgress}%` }}
+                  transition={{ duration: 1, ease: 'easeOut' }}
+                />
+              </div>
+              <div className="flex justify-between mt-2 text-xs text-textsecondary">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-success" /> Mastered ({totalMastered})
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-warning" /> Learning ({totalLearning})
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-accent" /> New ({totalNew})
+                </span>
+              </div>
+            </div>
+          )}
+          
+          {/* Streak display */}
+          {(streak.current > 0 || streak.longest > 0) && (
+            <div className="flex gap-4">
+              <div className="flex-1 p-4 bg-surface rounded-2xl border border-border flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
+                  <span className="text-xl">🔥</span>
+                </div>
+                <div>
+                  <p className="text-sm text-textsecondary">Current Streak</p>
+                  <p className="text-xl font-bold text-warning">{streak.current} days</p>
+                </div>
+              </div>
+              <div className="flex-1 p-4 bg-surface rounded-2xl border border-border flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                  <span className="text-xl">🏆</span>
+                </div>
+                <div>
+                  <p className="text-sm text-textsecondary">Longest Streak</p>
+                  <p className="text-xl font-bold text-accent">{streak.longest} days</p>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {/* Stats grid */}
+          <div className="grid md:grid-cols-4 gap-4">
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <p className="text-sm text-textsecondary mb-1">Total Cards</p>
+              <p className="text-3xl font-bold text-text">{totalCards}</p>
+            </div>
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <p className="text-sm text-textsecondary mb-1">Due Today</p>
+              <p className="text-3xl font-bold text-accent">{dueCards}</p>
+            </div>
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <p className="text-sm text-textsecondary mb-1">Learning</p>
+              <p className="text-3xl font-bold text-warning">{totalLearning}</p>
+            </div>
+            <div className="p-6 bg-surface rounded-2xl border border-border">
+              <p className="text-sm text-textsecondary mb-1">Mastered</p>
+              <p className="text-3xl font-bold text-success">{totalMastered}</p>
+            </div>
           </div>
         </motion.div>
 

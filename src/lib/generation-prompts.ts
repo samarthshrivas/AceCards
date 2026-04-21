@@ -145,10 +145,14 @@ export function getDistributionInstructions(
   
   instructions += `\nIMPORTANT:\n`
   instructions += `- Use EACH card type, not just one kind\n`
-  instructions += `- Vary the difficulty - easy, medium, and challenging\n`
+  instructions += `- VARY the difficulty: ~40% easy, ~35% medium, ~25% challenging/hard\n`
+  instructions += `- Easy: foundational concepts, clear recall\n`
+  instructions += `- Medium: requires understanding, some application\n`
+  instructions += `- Challenging: edge cases, comparisons, multi-step problems\n`
   instructions += `- Make cards self-contained - include necessary context\n`
   instructions += `- Questions should be clear and specific\n`
   instructions += `- Answers should be complete but concise\n`
+  instructions += `- Include difficulty field: {"question": "...", "answer": "...", "card_type": "...", "difficulty": "easy|medium|hard"}\n`
   
   return instructions
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import clsx from 'clsx'
 import { useAuth } from '@/lib/auth'
@@ -98,13 +98,28 @@ export function Nav() {
 // Header for pages
 export function Header({ title, showBack = false }: { title: string; showBack?: boolean }) {
   const pathname = usePathname()
+  const router = useRouter()
   
-  // Don't show header on home/dashboard pages
-  if (pathname === '/' || pathname === '/dashboard' || pathname === '/login') {
-    return <div />
+  // Only show on main pages that don't use the nav
+  if (pathname === '/' || pathname === '/dashboard') {
+    return <div className="pt-16" />
   }
   
   return (
-    <div className="pt-16" />
+    <div className="pt-16">
+      <div className="flex items-center gap-4 px-6 py-4 max-w-7xl mx-auto">
+        {showBack && (
+          <button 
+            onClick={() => router.back()}
+            className="p-2 -ml-2 rounded-xl hover:bg-surfaceelevated transition-colors"
+          >
+            <svg className="w-5 h-5 text-textsecondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        )}
+        <h1 className="text-xl font-semibold text-text">{title}</h1>
+      </div>
+    </div>
   )
 }

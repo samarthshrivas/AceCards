@@ -14,6 +14,9 @@ export interface Deck {
   createdAt: string
   cardCount?: number
   dueCount?: number
+  masteredCount?: number  // Cards with interval >= 21 days, review >= 5
+  learningCount?: number // Cards with reviews but not mastered
+  newCount?: number    // Never reviewed cards
 }
 
 // Card Types
@@ -77,6 +80,7 @@ export interface GeneratedCard {
   question: string
   answer: string
   cardType?: CardType
+  difficulty?: 'easy' | 'medium' | 'hard'
 }
 
 export interface GenerationRequest {

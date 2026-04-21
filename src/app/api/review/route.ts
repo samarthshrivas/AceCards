@@ -96,6 +96,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const deckId = searchParams.get('deckId')
+    const limit = parseInt(searchParams.get('limit') || '20', 10)
+    const includeNew = searchParams.get('includeNew') !== 'false'
     
     if (!deckId) {
       return NextResponse.json(
@@ -104,16 +106,49 @@ export async function GET(request: NextRequest) {
       )
     }
     
-    // Get all cards for this deck
-    const { data: cards, error } = await supabase
+    const now = new Date().toISOString()
+    
+    // Get due cards (next_review_at <= now)
+    const { data: dueCards, error: dueError } = await supabase
       .from('cards')
       .select('*')
       .eq('deck_id', deckId)
+      .lte('next_review_at', now)
+      .order('next_review_at', { ascending: true })
+      .limit(limit)
+    
+    if (dueError) {
+      console.error('Due cards error:', dueError)
+      return NextResponse.json(
+        { success: false, error: 'Failed to get due cards' },
+        { status: 500 }
+      )
+    }
+    
+    let cards = dueCards || []
+    
+    // Optionally include new cards if not enough due cards
+    if (includeNew && cards.length < limit) {
+      const remainingSlots = limit - cards.length
+      
+      const { data: newCards, error: newError } = await supabase
+        .from('cards')
+        .select('*')
+        .eq('deck_id', deckId)
+        .eq('review_count', 0)
+        .order('created_at', { ascending: true })
+        .limit(remainingSlots)
+      
+      if (!newError && newCards) {
+        cards = [...cards, ...newCards]
+      }
+    }
     
     return NextResponse.json({
       success: true,
-      cards: cards || [],
-      count: cards?.length || 0
+      cards: cards,
+      count: cards.length,
+      dueCount: dueCards?.length || 0
     })
   } catch (error) {
     console.error('Get review error:', error)
