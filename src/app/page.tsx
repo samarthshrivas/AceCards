@@ -13,12 +13,6 @@ export default function HomePage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login')
-    }
-  }, [authLoading, user, router])
-
   // Load review activity for heatmap
   const [reviewDates, setReviewDates] = useState<string[]>([])
   
@@ -38,7 +32,7 @@ export default function HomePage() {
       
       if (!decks?.length) return
       
-      const deckIds = decks.map(d => d.id)
+      const deckIds = decks.map((d: { id: string }) => d.id)
       
       const { data: cards } = await supabase
         .from('cards')
@@ -47,7 +41,7 @@ export default function HomePage() {
         .not('last_reviewed_at', 'is', null)
       
       if (cards) {
-        const dates = cards.map(c => c.last_reviewed_at).filter(Boolean) as string[]
+        const dates = cards.map((c: { last_reviewed_at: string | null }) => c.last_reviewed_at).filter(Boolean) as string[]
         setReviewDates(dates)
       }
     } catch (error) {
@@ -56,8 +50,10 @@ export default function HomePage() {
   }
 
   const handleUpload = async (data: { text: string; file?: File }) => {
+    // Redirect to login if not authenticated
     if (!user) {
-      throw new Error('Please login first')
+      router.push('/login')
+      return
     }
 
     const formData = new FormData()
@@ -107,7 +103,8 @@ export default function HomePage() {
     }
   }
 
-  if (authLoading || !user) {
+  // Show loading only while checking auth
+  if (authLoading) {
     return (
       <main className="min-h-screen pb-24">
         <div className="flex items-center justify-center py-12">
@@ -117,12 +114,13 @@ export default function HomePage() {
     )
   }
 
+  // Render page even when not logged in
   return (
     <main className="min-h-screen pb-24">
       <Header title="Create" />
+      
       {/* Hero section */}
       <section className="relative py-16 px-6 overflow-hidden">
-        {/* Background effect */}
         <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-transparent to-transparent" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-accent/10 rounded-full blur-[120px]" />
         
@@ -151,8 +149,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Activity heatmap */}
-      {reviewDates.length > 0 && (
+      {/* Activity heatmap - only show for logged in users with activity */}
+      {user && reviewDates.length > 0 && (
         <section className="px-6 pb-8">
           <div className="max-w-2xl mx-auto">
             <div className="p-6 bg-surface rounded-2xl border border-border">
